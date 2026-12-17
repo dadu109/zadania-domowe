@@ -1,5 +1,5 @@
 import React, {useContext, useEffect} from 'react';
-import firebase from "firebase";
+import firebase from "firebase/compat/app";
 import {ThemeProvider} from 'styled-components';
 import {BrowserRouter as Router, Route} from "react-router-dom";
 import {theme, GlobalStyle} from '../theme';

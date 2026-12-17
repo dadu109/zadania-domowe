@@ -2,7 +2,7 @@ import React, {useContext, useState} from 'react';
 import styled from 'styled-components'
 import {useLocation} from 'react-router-dom'
 import {monthNames} from '../utils';
-import firebase from "firebase";
+import firebase from "firebase/compat/app";
 import check from '../assets/check-solid.svg';
 import edit from '../assets/edit-solid.svg';
 import trash from '../assets/trash-solid.svg'
