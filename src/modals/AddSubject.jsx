@@ -3,7 +3,7 @@ import styled from "styled-components"
 import Modal from "./Modal";
 import TextInput from "../components/TextInput";
 import Button from "../components/Button"
-import firebase from "firebase";
+import firebase from "firebase/compat/app";
 import {AuthContext} from "../Auth";
 import Context from "../store/context";
 import { HuePicker } from 'react-color';

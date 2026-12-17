@@ -1,7 +1,7 @@
 import React,{useContext} from "react";
 import { Redirect } from 'react-router-dom'
 import styled from "styled-components";
-import firebase from "firebase";
+import firebase from "firebase/compat/app";
 import {AuthContext, provider} from "../Auth";
 import Context from "../store/context";
 import googleButton from '../assets/btn_google_light_normal_ios.svg'

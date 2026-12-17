@@ -1,14 +1,16 @@
-import React, {useState, useContext} from "react";
+import React, {useState,useContext} from "react";
 import styled from "styled-components";
 import Modal from "./Modal";
 import TextInput from "../components/TextInput";
 import TextArea from "../components/TextArea";
 import DateInput from "../components/DateInput";
+import SubjectPicker from "../components/SubjectPicker";
 import TimeInput from '../components/TimeInput'
 import Button from "../components/Button";
-import firebase from "firebase";
+import firebase from "firebase/compat/app";
 import {AuthContext} from "../Auth";
 import Context from "../store/context";
+
 
 const Header = styled.div`
   display:flex;
@@ -54,22 +56,22 @@ const StyledTimeInput = styled(TimeInput)`
   width:48%
 `;
 
-const EditAssignment = ({assignment, closingFn}) => {
-    const {state, actions} = useContext(Context);
+const AddAssignment = ({closingFn}) => {
+    const {state,actions} = useContext(Context);
     const {currentUser} = useContext(AuthContext);
-    const {dueDate, title, description, timestamp} = assignment;
-    const initialDate = new Date(parseInt(dueDate.seconds.toString() + '000'));
+
 
     const [formData, setFormData] = useState({
-        title: title,
-        desc: description,
-        date: assignment.date,
-        time: assignment.time
+        title: '',
+        desc: '',
+        subject: state.subjects[0].title,
+        date: {},
+        time: {}
     });
 
     return <Modal closingFn={closingFn}>
         <Header>
-            <h4>Edytuj zadanie</h4>
+            <h4>Dodaj zadanie</h4>
             <Close onClick={() => {
                 closingFn()
             }}>
@@ -78,7 +80,7 @@ const EditAssignment = ({assignment, closingFn}) => {
         </Header>
         <TextInput
             changeHandle={(e) => {
-                if (formData.title.length <= 25) {
+                if (e.length <= 25) {
                     setFormData({...formData, title: e})
                 }
             }}
@@ -87,7 +89,7 @@ const EditAssignment = ({assignment, closingFn}) => {
         />
         <TextArea
             changeHandle={(e) => {
-                if (formData.title.length <= 100) {
+                if (e.length <= 100) {
                     setFormData({...formData, desc: e})
                 }
             }}
@@ -95,48 +97,46 @@ const EditAssignment = ({assignment, closingFn}) => {
             cols="20"
             title="Opis zadania"
         />
-        <DateInput
-            title="Data"
-            initialValue={initialDate}
-            changeHandle={date => {
-                setFormData({...formData, date: date})
-            }}/>
+        <SubjectPicker
+            title="Wybierz przedmiot"
+            changeHandle={(curr) => {
+                setFormData({...formData, subject: curr})
+            }}
+            options={state.subjects}
+        />
+        <DateInput title="Data" changeHandle={date => {
+            setFormData({...formData, date: date})
+        }}/>
         <Flex>
             <StyledTimeInput
                 title="Do której"
-                initialValue={initialDate}
                 changeHandle={(time) => {
                     setFormData({...formData, time: time})
                 }}
             />
-            <StyledButton yes onClick={async () => {
+            <StyledButton yes onClick={async ()=> {
                 if(formData.title) {
-                    const newAssignmentsArray = [...state.assignments].map(e => {
-                        if (e.timestamp.seconds !== timestamp.seconds) {
-                            return e;
-                        }
-                        return {
-                            ...e,
-                            title: formData.title,
-                            desc: formData.desc,
-                            dueDate: new Date(
-                                formData.date.year, formData.date.month, formData.date.day, formData.time.hours, formData.time.minutes)
-                        }
-                    });
                     const dbRef = firebase.firestore().collection('users').doc(currentUser.uid);
                     await dbRef.update({
-                        assignments: newAssignmentsArray
+                        assignments: firebase.firestore.FieldValue.arrayUnion({
+                            timestamp: firebase.firestore.Timestamp.now(),
+                            title: formData.title,
+                            desc: formData.desc,
+                            subject: formData.subject,
+                            dueDate: new Date(
+                                formData.date.year, formData.date.month, formData.date.day, formData.time.hours, formData.time.minutes)
+                        })
                     });
-                    const data = await firebase.firestore().collection('users').doc(currentUser.uid).get().then(doc => doc.data());
+                    const data = await dbRef.get().then(doc => doc.data());
                     actions({
                         type: 'setState',
                         payload: data
                     });
-                    closingFn();
+                    closingFn()
                 }
-            }}>Edytuj</StyledButton>
+            }}>Dodaj</StyledButton>
         </Flex>
     </Modal>
 };
 
-export default EditAssignment;
+export default AddAssignment;

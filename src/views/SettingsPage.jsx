@@ -2,7 +2,7 @@ import React, {useContext, useState} from 'react';
 import Page from './Page';
 import Container from '../components/Container';
 import Button from '../components/Button';
-import firebase from 'firebase';
+import firebase from "firebase/compat/app";
 import Context from "../store/context";
 import styled from 'styled-components';
 import SubjectPicker from '../components/SubjectPicker';

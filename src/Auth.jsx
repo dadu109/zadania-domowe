@@ -1,5 +1,5 @@
 import React, {useEffect,useState} from "react"
-import firebase from "firebase";
+import firebase from "firebase/compat/app";
 import app from "./firebase";
 
 export const provider = new firebase.auth.GoogleAuthProvider()
